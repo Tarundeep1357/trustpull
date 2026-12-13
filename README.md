@@ -8,15 +8,21 @@ Trying the preview? [Send product feedback](https://github.com/Tarundeep1357/tru
 
 ## Preview
 
-These images show the current website UI. The homepage preview and its opened sample report use the same stored scan of the TrustPull repository, captured from a specific commit. It is a sample, not a live result; see the [full scan data](demo/trustpull-self-scan.json). Pricing reflects the current free early-access preview; paid plans are not purchasable. The plans screenshot shows an earlier UI, and the extension remains a design preview.
+These images show the website and two real repository scan reports supplied for this project. The reports are saved examples, not live results: [distributed-ai-inference-cloud](demo/distributed-ai-inference-cloud.json) and [OWASP NodeGoat](demo/owasp-nodegoat.json). Pricing reflects the current free early-access preview; paid plans are not purchasable. The plans screenshot shows an earlier UI, and the extension remains a design preview.
 
 ### Website
 
 ![TrustPull website home and TrustPull repository scan sample](screenshots/trustpull-home.png)
 
-### Example report from that scan
+### Repository scan examples
 
-![TrustPull findings and analysis for the saved TrustPull repository scan](screenshots/trustpull-report-flask.png)
+**YES — `Tarundeep1357/distributed-ai-inference-cloud`**
+
+![Real TrustPull scan report for distributed-ai-inference-cloud with a cautious YES recommendation](screenshots/trustpull-sample-yes.png)
+
+**NO — `OWASP/NodeGoat`**
+
+![Real TrustPull scan report for OWASP NodeGoat with a NO recommendation](screenshots/trustpull-sample-no.png)
 
 ### Browser side panel
 
