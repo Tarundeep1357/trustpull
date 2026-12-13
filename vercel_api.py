@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from http.server import BaseHTTPRequestHandler
 
 import server
@@ -42,9 +43,24 @@ class VercelHandler(BaseHTTPRequestHandler):
         return body
 
     def check_rate_limit(self) -> bool:
-        forwarded = self.headers.get("X-Forwarded-For", "").split(",", 1)[0].strip()
-        ip = forwarded or self.client_address[0]
-        return server.limited(ip)
+        # Vercel supplies x-real-ip from its trusted edge. Do not trust an
+        # arbitrary leftmost x-forwarded-for value from a public request.
+        if os.environ.get("VERCEL") == "1":
+            ip = self.headers.get("x-real-ip", "").strip()
+            if not ip:
+                self.send_json(503, {"error": "The scan service is not configured for public use yet."})
+                return False
+        else:
+            ip = self.client_address[0]
+        try:
+            allowed = server.limited(ip)
+        except server.ScanError as exc:
+            self.send_json(exc.status, {"error": str(exc)})
+            return False
+        if not allowed:
+            self.send_json(429, {"error": "Scan limit reached for this network. Wait a minute and try again."})
+            return False
+        return True
 
     def handle_failure(self, exc: Exception):
         if isinstance(exc, server.ScanError):
@@ -57,7 +73,7 @@ class VercelHandler(BaseHTTPRequestHandler):
 
     def scan_github_request(self):
         if not self.check_rate_limit():
-            return self.send_json(429, {"error": "Scan limit reached for this network. Wait a minute and try again."})
+            return
         try:
             payload = json.loads(self.read_body(server.MAX_BODY))
             if not isinstance(payload, dict):
@@ -72,9 +88,20 @@ class VercelHandler(BaseHTTPRequestHandler):
 
     def scan_zip_request(self):
         if not self.check_rate_limit():
-            return self.send_json(429, {"error": "Scan limit reached for this network. Wait a minute and try again."})
+            return
         try:
             body = self.read_body(VERCEL_ZIP_BODY_LIMIT)
             self.send_json(200, server.scan_zip_payload(body, self.headers.get("Content-Type", "")))
+        except Exception as exc:
+            self.handle_failure(exc)
+
+    def project_advice_request(self):
+        if not self.check_rate_limit():
+            return
+        try:
+            payload = json.loads(self.read_body(12_000))
+            if not isinstance(payload, dict):
+                raise server.ScanError("Expected a JSON object.")
+            self.send_json(200, {"advice": server.generate_project_advice(payload), "provider": "OpenAI Responses API"})
         except Exception as exc:
             self.handle_failure(exc)

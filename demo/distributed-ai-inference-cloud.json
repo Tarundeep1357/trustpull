@@ -1,0 +1,149 @@
+{
+  "repository": {
+    "full_name": "Tarundeep1357/distributed-ai-inference-cloud",
+    "description": "A distributed AI inference platform for serving ML models with scalable workers, intelligent scheduling, fault tolerance, model management, and observability.",
+    "url": "https://github.com/Tarundeep1357/distributed-ai-inference-cloud",
+    "default_branch": "main",
+    "language": "Python",
+    "stars": 1,
+    "forks": 0,
+    "license": null,
+    "archived": false,
+    "pushed_at": "2026-10-27T12:06:42Z",
+    "updated_at": "2026-10-27T12:06:46Z",
+    "open_issues": 0
+  },
+  "scan_id": "fcdc70de-f760-45bd-8330-07969552111c",
+  "scanner_version": "0.2.1",
+  "scanned_at": "2026-12-09T10:17:43.165897+00:00",
+  "checks": [
+    "tracked source and configuration files",
+    "install scripts",
+    "GitHub Actions permissions",
+    "credential-shaped strings",
+    "license and maintenance signals",
+    "exact-version dependencies checked against OSV",
+    "PowerShell, encoded-execution, and mining indicators"
+  ],
+  "layers": {
+    "github_security_alerts": "not_queried",
+    "repository_metadata": "complete",
+    "static_patterns": "complete",
+    "osv_advisories": "not_available",
+    "exact_dependency_versions_checked": 0,
+    "dependency_versions_seen": 0,
+    "dependency_versions_omitted": 0,
+    "matched_advisories": 0,
+    "scorecard": {
+      "status": "not_published",
+      "score": null,
+      "date": null,
+      "source": null,
+      "checks": []
+    },
+    "source_files_inspected": 8,
+    "candidate_files": 11,
+    "files_cap": 2000,
+    "file_read_failures": 0,
+    "candidate_files_omitted": 0,
+    "bytes_inspected": 20308,
+    "commit_sha": "c3838881104aa4e5635b3367ff17dcc03e112555",
+    "coverage_limited": false,
+    "ml_model": {
+      "status": "experimental_scored",
+      "score": 0.41700698777853845,
+      "threshold": 0.5,
+      "known_features": 293,
+      "files_scored": 8
+    },
+    "sandbox": "not_run"
+  },
+  "files_inspected": 10,
+  "tree_truncated": false,
+  "findings": [
+    {
+      "rule_id": "no-license-file-found-in-the-inspected-files",
+      "severity": "info",
+      "title": "No license file found in the inspected files",
+      "detail": "Check the repository's licensing terms before using it in a commercial product.",
+      "path": "repository root",
+      "evidence": ""
+    },
+    {
+      "rule_id": "no-inspected-source-files-found-for-typescript",
+      "severity": "info",
+      "title": "No inspected source files found for: TypeScript",
+      "detail": "GitHub lists Python as the primary language. This is a compatibility clue based on repository metadata and inspected source files, not proof integration is impossible.",
+      "path": "GitHub repository metadata",
+      "evidence": ""
+    }
+  ],
+  "counts": {
+    "high": 0,
+    "review": 0,
+    "info": 2
+  },
+  "risk_score": null,
+  "verdict": "No configured signals found",
+  "install_recommendation": {
+    "decision": "yes",
+    "title": "YES, with caution — no configured blockers found",
+    "reason": "The configured checks found no high or review findings in the inspected files. This is not proof that the repository is safe.",
+    "checks_used": [
+      "configured static patterns",
+      "supported exact-version OSV advisories",
+      "scan coverage metadata"
+    ]
+  },
+  "fit": {
+    "score": null,
+    "summary": "Signals only; no overall fit score is calculated.",
+    "recommendations": [
+      "The README or description shares these exact terms with your goal: cloud, distributed, inference, model, serving. Open the linked documentation and confirm the matching feature exists in the version you plan to install.",
+      "Python matches GitHub's primary-language label; still check its install and integration instructions for your framework and runtime versions.",
+      "No inspected TypeScript source files were found. Verify language compatibility in the project's docs before installing it.",
+      "This scan cannot determine whether the dependency is truly necessary. Compare its features with tools already in your project and test it in a disposable environment."
+    ],
+    "goal": "Build and deploy distributed machine-learning inference services with reliable model serving and cloud scaling.",
+    "stack": "Python, TypeScript",
+    "language": "Python",
+    "purpose_match": 45,
+    "stack_match": [
+      {
+        "stack": "Python",
+        "status": "primary_language_matches",
+        "files_found": 8
+      },
+      {
+        "stack": "TypeScript",
+        "status": "no_matching_source_seen",
+        "files_found": 0
+      }
+    ],
+    "maintenance": "recent",
+    "matching_terms": [
+      "cloud",
+      "distributed",
+      "inference",
+      "model",
+      "serving"
+    ],
+    "evidence": [
+      "Exact goal terms found in the repository description or README: cloud, distributed, inference, model, serving.",
+      "GitHub lists Python as the primary language, matching requested stack Python.",
+      "The primary language is Python; no TypeScript source files were found in the inspected set. This is a mismatch signal, not proof integration is impossible.",
+      "Last push was 42 days ago; this measures activity only, not maintainer quality or project health."
+    ],
+    "scoring_method": "Goal overlap counts exact words found in the repository description or README. Stack status uses GitHub's primary-language label and inspected source-file extensions. Maintenance uses the last-push date or archived status. These are separate clues; they are not combined into a fit or necessity score."
+  },
+  "limitations": [
+    "No score can prove a repository is safe or malicious.",
+    "Only a bounded selection of source and configuration files was inspected.",
+    "OSV checks exact versions found in supported lockfiles; floating ranges and unsupported ecosystems are not checked.",
+    "Supported dependency names and exact versions are sent to OSV for advisory matching.",
+    "The public repository name is queried with OpenSSF Scorecard for its published result; that result can be stale or incomplete.",
+    "GitHub CodeQL, secret-scanning, and other security alerts are not queried; access, enablement, supported patterns, and scan scope vary.",
+    "No build, runtime, malware sandbox, or behavior analysis was performed.",
+    "The current scanner benchmark is a small synthetic regression corpus and does not establish real-world precision or recall."
+  ]
+}

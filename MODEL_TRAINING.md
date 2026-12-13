@@ -45,3 +45,8 @@ The model holdout results are saved in `models/training-metrics.json`. Current c
 When `models/trustpull-ml-v1.json` is present, scans include its experimental score as a separate report layer and may add a manual-review finding at the model's fixed 0.5 threshold. The report identifies the model as experimental. Without the artifact, deterministic rules continue to run and the model layer reports unavailable. Runtime inference uses the Python standard library; scikit-learn is only needed to retrain.
 
 The text model has no meaningful support outside Python and JavaScript-family code. It does not detect every malicious technique, inspect binaries, resolve runtime behavior, or validate whether a finding is exploitable. TrustPull still bounds GitHub inspection to 2,000 eligible files and 32 MB of text per scan and ZIP inspection to 2,000 entries and 32 MB expanded; a report must be treated as partial if it says a scan limit was reached. The benchmark packages have their own licenses; review those terms before commercial use of data or derived artifacts.
+
+
+## Project-advice model is separate
+
+The personalized project-advice feature calls a configured pretrained OpenAI model for one request at a time. It does not train or update the scanner model. Only a user's explicit request text and bounded repository metadata are sent; source files are not sent by this feature. TrustPull does not retain advice prompts as a training corpus. Collecting feedback for future model improvement would require explicit opt-in and separate privacy/retention controls; it is not implemented as automatic training.

@@ -1,14 +1,26 @@
-# Enable sign-in providers
+# Supabase authentication setup
 
-TrustPull uses Supabase Auth so passwords and OAuth credentials are handled by an identity provider, not by this app. The repository includes working client flows for Google OAuth, Apple OAuth, email/password, and phone one-time codes. They remain inactive until a Supabase project and provider credentials are configured.
+TrustPull delegates sign-in to Supabase Auth. The browser SDK uses PKCE, and the app never sends passwords or SMS codes to the TrustPull API. The browser receives only a Supabase URL and a public anon/publishable key. The `/api/config` endpoint rejects keys that look like Supabase service-role or secret keys.
 
-1. Create a Supabase project and configure the allowed site URL and redirect URLs for local development and the production domain.
-2. Configure `SUPABASE_URL` and `SUPABASE_ANON_KEY` as server environment variables. Locally, copy `.env.example` to `.env` and add your values; on Vercel, add them to the project's Environment Variables for Preview and Production, then redeploy. The site reads these public browser settings from `/api/config`. Never put a service-role key in browser code, an environment value exposed to the browser, or this repository.
-3. In Supabase Auth, enable Google and Apple and enter each provider's client ID, secret, and callback URL from its developer console.
-4. Enable email/password and configure email confirmation, SMTP, password rules, and rate limits.
-5. Enable phone authentication, connect a real SMS provider, set its credentials, and restrict SMS abuse with provider/Supabase limits.
-6. Test provider callbacks on the actual deployment domain before announcing registration.
+Authentication is optional: public repository scans do not require an account. Signing in currently does not unlock paid plans, enforce scan quotas, or protect scan history. History is local to the browser; do not treat client-side login as authorization for private data or paid features.
 
-The app does not store user passwords or SMS codes. Supabase persists the client session. Scan history is currently stored in the browser that created it; cross-device history and organization accounts require a database schema with row-level security before launch.
+## Configure a project
 
-Provider credentials and a production domain were not supplied, so login cannot be live until those values are configured. Sign-in does not gate scans or protect saved reports; do not treat it as access control.
+1. Create a Supabase project. Set its production **Site URL** to the exact TrustPull HTTPS origin. Add only exact local and production callback URLs under Auth URL Configuration. Avoid broad wildcard redirects in production. See [Supabase redirect URL guidance](https://supabase.com/docs/guides/auth/redirect-urls).
+2. In Vercel, set `SUPABASE_URL` and `SUPABASE_ANON_KEY` for the relevant environments. The key must be an `sb_publishable_` key or a legacy JWT whose role is `anon`. **Never use a `service_role` or `sb_secret_` key in these variables.** The API will return blank browser config if the key does not validate.
+3. Enable only the sign-in methods you intend to support. For Google and Apple, configure each provider's client ID, secret, and Supabase callback URL from that provider's developer console.
+4. For email/password, require email confirmation, set password policy and Auth rate limits, and configure a trusted SMTP sender before opening signup broadly. TrustPull requires 12 characters on new passwords; Supabase must enforce a compatible policy server-side.
+5. For SMS, connect a real provider, configure country restrictions and rate limits, and enable CAPTCHA/bot protection where supported. SMS can incur provider charges. See Supabase's [production security checklist](https://supabase.com/docs/guides/security/production-checklist) and [Auth configuration](https://supabase.com/docs/guides/auth/general-configuration).
+6. Set provider callback and redirect allow-lists to the exact deployed domains, configure email templates, then test signup, email verification, OAuth, phone OTP, password reset, password update, and sign-out on the production domain.
+
+After setting Vercel variables, redeploy and open `/api/config`. It should return the expected Supabase project URL and public key. If either value is blank, recheck the environment variables. `/api/config` is intentionally public; it must contain only the anon/publishable key.
+
+## Password recovery
+
+The modal supports reset-link requests and new-password updates after Supabase returns the user to the site. The same deployed URL used by `authRedirect()` must be permitted in Supabase's redirect allow-list. Reset requests intentionally show a generic message so the page does not confirm whether an email is registered.
+
+## Before enabling accounts
+
+- Do not assume a visible signed-in state means an API call is authorized. Current scan APIs remain public and do not verify Supabase access tokens.
+- Do not store billing entitlements in browser local storage or trust client-side plan labels. Add server-side authorization and database policies before adding paid or private features.
+- Configure backups, account deletion, privacy and retention terms, and a support/contact path before collecting real user accounts.

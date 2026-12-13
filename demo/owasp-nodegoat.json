@@ -1,0 +1,417 @@
+{
+  "repository": {
+    "full_name": "OWASP/NodeGoat",
+    "description": "The OWASP NodeGoat project provides an environment to learn how OWASP Top 10 security risks apply to web applications developed using Node.js and how to effectively address them.",
+    "url": "https://github.com/OWASP/NodeGoat",
+    "default_branch": "master",
+    "language": "HTML",
+    "stars": 2093,
+    "forks": 3305,
+    "license": "Apache-2.0",
+    "archived": false,
+    "pushed_at": "2024-06-15T01:20:40Z",
+    "updated_at": "2026-12-05T11:53:47Z",
+    "open_issues": 120
+  },
+  "scan_id": "bb2eaeaa-7f78-4881-8d2f-d7bfb524bc31",
+  "scanner_version": "0.2.1",
+  "scanned_at": "2026-12-09T10:19:51.048742+00:00",
+  "checks": [
+    "tracked source and configuration files",
+    "install scripts",
+    "GitHub Actions permissions",
+    "credential-shaped strings",
+    "license and maintenance signals",
+    "exact-version dependencies checked against OSV",
+    "PowerShell, encoded-execution, and mining indicators"
+  ],
+  "layers": {
+    "github_security_alerts": "not_queried",
+    "repository_metadata": "complete",
+    "static_patterns": "complete",
+    "osv_advisories": "limited",
+    "exact_dependency_versions_checked": 120,
+    "dependency_versions_seen": 1091,
+    "dependency_versions_omitted": 971,
+    "matched_advisories": 20,
+    "scorecard": {
+      "status": "published",
+      "score": 3.3,
+      "date": "2026-11-30",
+      "source": null,
+      "checks": [
+        {
+          "name": "Packaging",
+          "score": -1,
+          "reason": "packaging workflow not detected"
+        },
+        {
+          "name": "Binary-Artifacts",
+          "score": 10,
+          "reason": "no binaries found in the repo"
+        },
+        {
+          "name": "Dangerous-Workflow",
+          "score": 10,
+          "reason": "no dangerous workflow patterns detected"
+        },
+        {
+          "name": "Token-Permissions",
+          "score": 0,
+          "reason": "detected GitHub workflow tokens with excessive permissions"
+        },
+        {
+          "name": "Signed-Releases",
+          "score": -1,
+          "reason": "no releases found"
+        },
+        {
+          "name": "Branch-Protection",
+          "score": 0,
+          "reason": "branch protection not enabled on development/release branches"
+        },
+        {
+          "name": "Security-Policy",
+          "score": 0,
+          "reason": "security policy file not detected"
+        },
+        {
+          "name": "SAST",
+          "score": 0,
+          "reason": "SAST tool is not run on all commits -- score normalized to 0"
+        },
+        {
+          "name": "Pinned-Dependencies",
+          "score": 1,
+          "reason": "dependency not pinned by hash detected -- score normalized to 1"
+        }
+      ]
+    },
+    "source_files_inspected": 57,
+    "candidate_files": 60,
+    "files_cap": 2000,
+    "file_read_failures": 0,
+    "candidate_files_omitted": 0,
+    "bytes_inspected": 1009174,
+    "commit_sha": "c5cb68a7084e4ae7dcc60e6a98768720a81841e8",
+    "coverage_limited": false,
+    "ml_model": {
+      "status": "experimental_scored",
+      "score": 0.3425170180262956,
+      "threshold": 0.5,
+      "known_features": 1623,
+      "files_scored": 44
+    },
+    "sandbox": "not_run"
+  },
+  "files_inspected": 60,
+  "tree_truncated": false,
+  "findings": [
+    {
+      "rule_id": "workflow-action-uses-a-mutable-tag",
+      "severity": "info",
+      "title": "Workflow action uses a mutable tag",
+      "detail": "Pinning actions to a commit can improve supply-chain reproducibility. A mutable tag alone does not show that this workflow is exploitable.",
+      "path": ".github/workflows/e2e-test.yml",
+      "evidence": "uses: owner/action@vX"
+    },
+    {
+      "rule_id": "workflow-action-uses-a-mutable-tag",
+      "severity": "info",
+      "title": "Workflow action uses a mutable tag",
+      "detail": "Pinning actions to a commit can improve supply-chain reproducibility. A mutable tag alone does not show that this workflow is exploitable.",
+      "path": ".github/workflows/lint.yml",
+      "evidence": "uses: owner/action@vX"
+    },
+    {
+      "rule_id": "dynamic-exec-call",
+      "severity": "info",
+      "title": "Dynamic exec call",
+      "detail": "Review whether untrusted input can reach this dynamic code execution sink.",
+      "path": "Gruntfile.js",
+      "evidence": "line 165: exec("
+    },
+    {
+      "rule_id": "dynamic-eval-call",
+      "severity": "info",
+      "title": "Dynamic eval call",
+      "detail": "Review whether untrusted input can reach this dynamic code execution sink.",
+      "path": "app/routes/contributions.js",
+      "evidence": "line 31: // Insecure use of eval() to parse inputs"
+    },
+    {
+      "rule_id": "dynamic-exec-call",
+      "severity": "info",
+      "title": "Dynamic exec call",
+      "detail": "Review whether untrusted input can reach this dynamic code execution sink.",
+      "path": "test/e2e/support/commands.js",
+      "evidence": "line 30: cy.exec(\"npm run db:seed\", {"
+    },
+    {
+      "rule_id": "no-recent-push-activity",
+      "severity": "info",
+      "title": "No recent push activity",
+      "detail": "The latest recorded push was about 30 months ago. Quiet projects can still be healthy; check open issues and release history.",
+      "path": "GitHub repository metadata",
+      "evidence": ""
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-gxpj-cx7g-858c",
+      "severity": "review",
+      "title": "Known dependency advisory: GHSA-gxpj-cx7g-858c",
+      "detail": "debug 3.2.6 matches GHSA-gxpj-cx7g-858c in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: Regular Expression Denial of Service in debug",
+      "path": "package-lock.json",
+      "evidence": "debug@3.2.6 · https://osv.dev/vulnerability/GHSA-gxpj-cx7g-858c"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-3v6h-hqm4-2rg6",
+      "severity": "review",
+      "title": "Known dependency advisory: GHSA-3v6h-hqm4-2rg6",
+      "detail": "adm-zip 0.4.4 matches GHSA-3v6h-hqm4-2rg6 in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: Arbitrary File Write in adm-zip",
+      "path": "package-lock.json",
+      "evidence": "adm-zip@0.4.4 · https://osv.dev/vulnerability/GHSA-3v6h-hqm4-2rg6"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-7q85-xj36-vmfc",
+      "severity": "high",
+      "title": "Known dependency advisory: GHSA-7q85-xj36-vmfc",
+      "detail": "adm-zip 0.4.4 matches GHSA-7q85-xj36-vmfc in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: adm-zip: Uncontrolled memory allocation via the declared uncompressed size (DoS)",
+      "path": "package-lock.json",
+      "evidence": "adm-zip@0.4.4 · https://osv.dev/vulnerability/GHSA-7q85-xj36-vmfc"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-8238-w5pm-2374",
+      "severity": "high",
+      "title": "Known dependency advisory: GHSA-8238-w5pm-2374",
+      "detail": "adm-zip 0.4.4 matches GHSA-8238-w5pm-2374 in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: adm-zip: Unhandled error event in async DEFLATE decompression crashes Node.js process (DoS)",
+      "path": "package-lock.json",
+      "evidence": "adm-zip@0.4.4 · https://osv.dev/vulnerability/GHSA-8238-w5pm-2374"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-c6fg-446q-cg94",
+      "severity": "review",
+      "title": "Known dependency advisory: GHSA-c6fg-446q-cg94",
+      "detail": "adm-zip 0.4.4 matches GHSA-c6fg-446q-cg94 in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: adm-zip: getDataAsync() bypasses the maxOutputLength size guard enforced by the synchronous getData() path",
+      "path": "package-lock.json",
+      "evidence": "adm-zip@0.4.4 · https://osv.dev/vulnerability/GHSA-c6fg-446q-cg94"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-j5f4-cc29-5x44",
+      "severity": "high",
+      "title": "Known dependency advisory: GHSA-j5f4-cc29-5x44",
+      "detail": "adm-zip 0.4.4 matches GHSA-j5f4-cc29-5x44 in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: adm-zip extraction preserves SUID/SGID bits from untrusted ZIPs -> local privilege escalation",
+      "path": "package-lock.json",
+      "evidence": "adm-zip@0.4.4 · https://osv.dev/vulnerability/GHSA-j5f4-cc29-5x44"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-p634-w6r4-rjp2",
+      "severity": "review",
+      "title": "Known dependency advisory: GHSA-p634-w6r4-rjp2",
+      "detail": "adm-zip 0.4.4 matches GHSA-p634-w6r4-rjp2 in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: adm-zip: Duplicate ZIP entry names: getEntry() and extractAllTo() resolve to different content",
+      "path": "package-lock.json",
+      "evidence": "adm-zip@0.4.4 · https://osv.dev/vulnerability/GHSA-p634-w6r4-rjp2"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-rcw4-f5rp-g42v",
+      "severity": "high",
+      "title": "Known dependency advisory: GHSA-rcw4-f5rp-g42v",
+      "detail": "adm-zip 0.4.4 matches GHSA-rcw4-f5rp-g42v in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: adm-zip: Decompression-bomb protection (fix for CVE-2026-39244) can be bypassed by declaring uncompressed size as 0",
+      "path": "package-lock.json",
+      "evidence": "adm-zip@0.4.4 · https://osv.dev/vulnerability/GHSA-rcw4-f5rp-g42v"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-xcpc-8h2w-3j85",
+      "severity": "high",
+      "title": "Known dependency advisory: GHSA-xcpc-8h2w-3j85",
+      "detail": "adm-zip 0.4.4 matches GHSA-xcpc-8h2w-3j85 in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: adm-zip: Crafted ZIP file triggers 4GB memory allocation",
+      "path": "package-lock.json",
+      "evidence": "adm-zip@0.4.4 · https://osv.dev/vulnerability/GHSA-xcpc-8h2w-3j85"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-2g4f-4pwh-qvx6",
+      "severity": "review",
+      "title": "Known dependency advisory: GHSA-2g4f-4pwh-qvx6",
+      "detail": "ajv 6.10.0 matches GHSA-2g4f-4pwh-qvx6 in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: ajv has ReDoS when using `$data` option",
+      "path": "package-lock.json",
+      "evidence": "ajv@6.10.0 · https://osv.dev/vulnerability/GHSA-2g4f-4pwh-qvx6"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-v88g-cgmw-v5xw",
+      "severity": "review",
+      "title": "Known dependency advisory: GHSA-v88g-cgmw-v5xw",
+      "detail": "ajv 6.10.0 matches GHSA-v88g-cgmw-v5xw in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: Prototype Pollution in Ajv",
+      "path": "package-lock.json",
+      "evidence": "ajv@6.10.0 · https://osv.dev/vulnerability/GHSA-v88g-cgmw-v5xw"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-93q8-gq69-wqmw",
+      "severity": "high",
+      "title": "Known dependency advisory: GHSA-93q8-gq69-wqmw",
+      "detail": "ansi-regex 3.0.0 matches GHSA-93q8-gq69-wqmw in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: Inefficient Regular Expression Complexity in chalk/ansi-regex",
+      "path": "package-lock.json",
+      "evidence": "ansi-regex@3.0.0 · https://osv.dev/vulnerability/GHSA-93q8-gq69-wqmw"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-fwr7-v2mv-hh25",
+      "severity": "high",
+      "title": "Known dependency advisory: GHSA-fwr7-v2mv-hh25",
+      "detail": "async 2.6.1 matches GHSA-fwr7-v2mv-hh25 in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: Prototype Pollution in async",
+      "path": "package-lock.json",
+      "evidence": "async@2.6.1 · https://osv.dev/vulnerability/GHSA-fwr7-v2mv-hh25"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-6c8f-qphg-qjgp",
+      "severity": "high",
+      "title": "Known dependency advisory: GHSA-6c8f-qphg-qjgp",
+      "detail": "kind-of 6.0.2 matches GHSA-6c8f-qphg-qjgp in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: Validation Bypass in kind-of",
+      "path": "package-lock.json",
+      "evidence": "kind-of@6.0.2 · https://osv.dev/vulnerability/GHSA-6c8f-qphg-qjgp"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-pp7h-53gx-mx7r",
+      "severity": "review",
+      "title": "Known dependency advisory: GHSA-pp7h-53gx-mx7r",
+      "detail": "bl 1.0.3 matches GHSA-pp7h-53gx-mx7r in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: Remote Memory Exposure in bl",
+      "path": "package-lock.json",
+      "evidence": "bl@1.0.3 · https://osv.dev/vulnerability/GHSA-pp7h-53gx-mx7r"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-27r3-jxmh-p828",
+      "severity": "high",
+      "title": "Known dependency advisory: GHSA-27r3-jxmh-p828",
+      "detail": "body-parser 1.18.3 matches GHSA-27r3-jxmh-p828 in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body",
+      "path": "package-lock.json",
+      "evidence": "body-parser@1.18.3 · https://osv.dev/vulnerability/GHSA-27r3-jxmh-p828"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-qwcr-r2fm-qrc7",
+      "severity": "high",
+      "title": "Known dependency advisory: GHSA-qwcr-r2fm-qrc7",
+      "detail": "body-parser 1.18.3 matches GHSA-qwcr-r2fm-qrc7 in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: body-parser vulnerable to denial of service when url encoding is enabled",
+      "path": "package-lock.json",
+      "evidence": "body-parser@1.18.3 · https://osv.dev/vulnerability/GHSA-qwcr-r2fm-qrc7"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-v422-hmwv-36x6",
+      "severity": "review",
+      "title": "Known dependency advisory: GHSA-v422-hmwv-36x6",
+      "detail": "body-parser 1.18.3 matches GHSA-v422-hmwv-36x6 in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: body-parser vulnerable to denial of service when invalid limit value silently disables size enforcement",
+      "path": "package-lock.json",
+      "evidence": "body-parser@1.18.3 · https://osv.dev/vulnerability/GHSA-v422-hmwv-36x6"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-3jxr-9vmj-r5cp",
+      "severity": "high",
+      "title": "Known dependency advisory: GHSA-3jxr-9vmj-r5cp",
+      "detail": "brace-expansion 1.1.11 matches GHSA-3jxr-9vmj-r5cp in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: brace-expansion: DoS via exponential-time expansion of consecutive non-expanding {} groups",
+      "path": "package-lock.json",
+      "evidence": "brace-expansion@1.1.11 · https://osv.dev/vulnerability/GHSA-3jxr-9vmj-r5cp"
+    },
+    {
+      "rule_id": "known-dependency-advisory-ghsa-6j4f-fj2g-mc7p",
+      "severity": "high",
+      "title": "Known dependency advisory: GHSA-6j4f-fj2g-mc7p",
+      "detail": "brace-expansion 1.1.11 matches GHSA-6j4f-fj2g-mc7p in OSV's advisory database. Confirm that the vulnerable range applies to your use and update to a fixed version. Advisory summary: brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion",
+      "path": "package-lock.json",
+      "evidence": "brace-expansion@1.1.11 · https://osv.dev/vulnerability/GHSA-6j4f-fj2g-mc7p"
+    },
+    {
+      "rule_id": "openssf-scorecard-token-permissions-scored-0-10",
+      "severity": "review",
+      "title": "OpenSSF Scorecard: Token-Permissions scored 0/10",
+      "detail": "detected GitHub workflow tokens with excessive permissions",
+      "path": "OpenSSF Scorecard published result",
+      "evidence": "Result date: 2026-11-30 · source: unknown"
+    },
+    {
+      "rule_id": "openssf-scorecard-branch-protection-scored-0-10",
+      "severity": "info",
+      "title": "OpenSSF Scorecard: Branch-Protection scored 0/10",
+      "detail": "branch protection not enabled on development/release branches",
+      "path": "OpenSSF Scorecard published result",
+      "evidence": "Result date: 2026-11-30 · source: unknown"
+    },
+    {
+      "rule_id": "openssf-scorecard-security-policy-scored-0-10",
+      "severity": "info",
+      "title": "OpenSSF Scorecard: Security-Policy scored 0/10",
+      "detail": "security policy file not detected",
+      "path": "OpenSSF Scorecard published result",
+      "evidence": "Result date: 2026-11-30 · source: unknown"
+    },
+    {
+      "rule_id": "openssf-scorecard-sast-scored-0-10",
+      "severity": "info",
+      "title": "OpenSSF Scorecard: SAST scored 0/10",
+      "detail": "SAST tool is not run on all commits -- score normalized to 0",
+      "path": "OpenSSF Scorecard published result",
+      "evidence": "Result date: 2026-11-30 · source: unknown"
+    },
+    {
+      "rule_id": "openssf-scorecard-pinned-dependencies-scored-1-10",
+      "severity": "info",
+      "title": "OpenSSF Scorecard: Pinned-Dependencies scored 1/10",
+      "detail": "dependency not pinned by hash detected -- score normalized to 1",
+      "path": "OpenSSF Scorecard published result",
+      "evidence": "Result date: 2026-11-30 · source: unknown"
+    }
+  ],
+  "counts": {
+    "high": 12,
+    "review": 9,
+    "info": 10
+  },
+  "risk_score": null,
+  "verdict": "Investigate before installing",
+  "install_recommendation": {
+    "decision": "no",
+    "title": "NO — hold off before installing",
+    "reason": "12 high-attention finding(s) need verification or remediation first.",
+    "checks_used": [
+      "configured static patterns",
+      "supported exact-version OSV advisories",
+      "scan coverage metadata"
+    ]
+  },
+  "fit": {
+    "score": null,
+    "summary": "Signals only; no overall fit score is calculated.",
+    "recommendations": [
+      "The README or description shares these exact terms with your goal: project.. Open the linked documentation and confirm the matching feature exists in the version you plan to install.",
+      "Some JavaScript files are present, but HTML is the primary language. Check whether the JavaScript code is a supported package or only an example/test.",
+      "The last push is over two years old. Check supported runtime versions, releases, and open security advisories before adopting it.",
+      "This scan cannot determine whether the dependency is truly necessary. Compare its features with tools already in your project and test it in a disposable environment."
+    ],
+    "goal": "Evaluate this repository before considering whether to include it in a production software project.",
+    "stack": "JavaScript",
+    "language": "HTML",
+    "purpose_match": 14,
+    "stack_match": [
+      {
+        "stack": "JavaScript",
+        "status": "source_files_found",
+        "files_found": 44
+      }
+    ],
+    "maintenance": "older",
+    "matching_terms": [
+      "project."
+    ],
+    "evidence": [
+      "Exact goal terms found in the repository description or README: project..",
+      "Found 44 JavaScript source files, although GitHub lists HTML as the primary language.",
+      "Last push was 907 days ago; this measures activity only, not maintainer quality or project health."
+    ],
+    "scoring_method": "Goal overlap counts exact words found in the repository description or README. Stack status uses GitHub's primary-language label and inspected source-file extensions. Maintenance uses the last-push date or archived status. These are separate clues; they are not combined into a fit or necessity score."
+  },
+  "limitations": [
+    "No score can prove a repository is safe or malicious.",
+    "Only a bounded selection of source and configuration files was inspected.",
+    "OSV checks exact versions found in supported lockfiles; floating ranges and unsupported ecosystems are not checked.",
+    "Supported dependency names and exact versions are sent to OSV for advisory matching.",
+    "The public repository name is queried with OpenSSF Scorecard for its published result; that result can be stale or incomplete.",
+    "GitHub CodeQL, secret-scanning, and other security alerts are not queried; access, enablement, supported patterns, and scan scope vary.",
+    "No build, runtime, malware sandbox, or behavior analysis was performed.",
+    "The current scanner benchmark is a small synthetic regression corpus and does not establish real-world precision or recall."
+  ]
+}

@@ -1,6 +1,6 @@
 # TrustPull
 
-**Review a GitHub repository before you add it to your project.** TrustPull is an early-stage repository review website with a companion Chrome and Edge side-panel prototype. It gathers explainable security and maintenance signals, checks supported locked dependencies against OSV advisories, and lets you compare a repository with the stack and project goal you enter.
+**Review a GitHub repository before you add it to your project.** TrustPull is an early-stage repository review website with a companion Chrome and Edge side-panel prototype. It gathers explainable security and maintenance signals, checks supported locked dependencies against OSV advisories, and lets you compare a repository with the stack and project goal you enter. An opt-in AI advisor can generate project-specific guidance when an OpenAI API key and model are configured on the server.
 
 Trying the preview? [Send product feedback](https://github.com/Tarundeep1357/trustpull/issues/new?template=feedback.yml). Please do not include private code, credentials, or sensitive personal data.
 
@@ -8,15 +8,15 @@ Trying the preview? [Send product feedback](https://github.com/Tarundeep1357/tru
 
 ## Preview
 
-These images show the current website UI. The homepage preview uses a real TrustPull scan snapshot of `pallets/flask`, captured on 9 December 2026 at commit `49943b5`. It is a dated snapshot, not a live result; see the [full scan data](demo/pallets-flask-snapshot.json). Pricing is still placeholder content, and the extension remains a design preview.
+These images show the current website UI. The homepage preview and its opened sample report use the same stored scan of the TrustPull repository, captured from a specific commit. It is a sample, not a live result; see the [full scan data](demo/trustpull-self-scan.json). Pricing reflects the current free early-access preview; paid plans are not purchasable. The plans screenshot shows an earlier UI, and the extension remains a design preview.
 
 ### Website
 
-![TrustPull website home and real Flask repository scan snapshot](screenshots/trustpull-home.png)
+![TrustPull website home and TrustPull repository scan sample](screenshots/trustpull-home.png)
 
 ### Example report from that scan
 
-![TrustPull findings and analysis for the saved pallets/flask scan](screenshots/trustpull-report-flask.png)
+![TrustPull findings and analysis for the saved TrustPull repository scan](screenshots/trustpull-report-flask.png)
 
 ### Browser side panel
 
@@ -34,7 +34,7 @@ For public GitHub repositories, TrustPull inspects repository metadata and selec
 - Supported exact-version dependency advisories from OSV for npm, PyPI, crates.io, and Packagist lockfiles, plus exact-pinned `requirements.txt` entries.
 - An available OpenSSF Scorecard result, which may be missing or stale.
 - Repository maintenance clues such as archived status and last push time.
-- Project context clues such as requested stack evidence and exact goal-word overlap. These are separate clues, not a safety or compatibility score.
+- Project context clues such as requested stack evidence and exact goal-word overlap. These are separate clues, not a safety or compatibility score. Optional project-fit suggestions explain what the visible evidence can and cannot establish. An opt-in language-model advisor can produce a natural-language assessment from the user goal and repository metadata; it does not receive repository source files.
 
 The website can also inspect a small ZIP upload in memory. It does not execute repository files or archive contents. Reports are saved in the current browser's local storage and do not sync between devices. A completed report can be exported as JSON or printed/saved to PDF from the browser.
 
@@ -112,7 +112,11 @@ See [extension/README.md](extension/README.md) for extension-specific details an
 
 ## Authentication and configuration
 
-Google, Apple, email/password, and phone-code sign-in flows are wired to Supabase, but they are inactive until a Supabase project and providers are configured. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` as environment variables and follow [AUTH_SETUP.md](AUTH_SETUP.md). Sign-in does not currently gate scans or protect reports. Billing and trial enrollment are not connected; pricing shown in the UI is illustrative only.
+Google, Apple, email/password, phone-code, and password-recovery flows use Supabase Auth with PKCE. They remain unavailable until a Supabase project and provider credentials are configured; see [AUTH_SETUP.md](AUTH_SETUP.md). The public `/api/config` endpoint only returns a validated HTTPS project URL and anon/publishable key; service-role and secret keys are rejected. New passwords require at least 12 characters in the UI, but the Supabase project must enforce its own password rules, email verification, CAPTCHA, and provider rate limits. Sign-in does not currently gate scans or protect reports. Pricing is now explicitly preview-only: the free public scanner is available, but paid plans, subscriptions, trials, and team workspaces cannot be purchased. Optional AI project advice requires server-side `OPENAI_API_KEY` and `OPENAI_MODEL` values. The configured model provider receives the user’s goal plus repository name, description, language, and fit signals only when the user clicks **Generate AI suggestions**; source code is not included.
+
+## Privacy and security contact
+
+The website's **Privacy & security** page summarizes what the current preview sends to GitHub, OSV, Scorecard, Upstash, and optional Supabase/OpenAI integrations, where scan history is stored, and how to clear it. Read [SECURITY.md](SECURITY.md) before reporting a vulnerability. This early-access notice is not a reviewed legal privacy policy; before collecting accounts broadly or launching commercially, publish legal terms that match the final providers, retention, and business model.
 
 ## How a scan works and what it can establish
 
@@ -135,7 +139,7 @@ The checked-in offline benchmark is a small **synthetic regression corpus**. It 
 
 TrustPull is a functional MVP, not a production security service. Static pattern checks can miss harmful behavior and can flag benign code. Dependency advisories indicate known published issues, not whether a vulnerable component is exploitable in a specific project. Scorecard data may be absent, stale, or incomplete. A scan does not execute code, inspect binaries, sandbox a build, verify provenance, examine full Git history, resolve every dependency ecosystem, or retrieve private GitHub CodeQL and secret-scanning alerts. A missing finding does not mean a repository is clean. Only public GitHub repositories are supported, and API limits apply. The source-pattern checks are TrustPull heuristics; no independently reviewed real-world detection rate has been established.
 
-The scanner bounds source inspection to 2,000 eligible files and 32 MB of text per scan. ZIP reviews are limited to 8 MB compressed locally (4 MB in the Vercel preview), 32 MB expanded, 2,000 entries, and selected text files. Reports indicate when a limit is reached. ZIP contents are processed in memory and are not executed or saved by the server. The experimental TF-IDF/logistic-regression model is a separate, limited signal for supported Python and JavaScript-family files; it is not a malware verdict. See [AI_MODEL_PLAN.md](AI_MODEL_PLAN.md) and [MODEL_TRAINING.md](MODEL_TRAINING.md).
+The scanner bounds source inspection to 2,000 eligible files and 32 MB of text per scan. ZIP reviews are limited to 8 MB compressed locally (4 MB in the Vercel preview), 32 MB expanded, 2,000 entries, and selected text files. Reports indicate when a limit is reached. ZIP contents are processed in memory and are not executed or saved by the server. The experimental TF-IDF/logistic-regression model is a separate, limited signal for supported Python and JavaScript-family files; it is not a malware verdict. See [AI_MODEL_PLAN.md](AI_MODEL_PLAN.md) and [MODEL_TRAINING.md](MODEL_TRAINING.md). The project-advice feature uses a configured pretrained model for inference; it does not fine-tune or learn from user prompts. Any future training requires a separately consented and reviewed dataset.
 
 Before company reliance or unrestricted public use, TrustPull still needs durable abuse controls across serverless instances, queue-backed scan isolation, security and privacy review, a retention/deletion policy, operational monitoring and incident response, and independent detection-quality evaluation. Integrations with mature secret/SAST/SCA scanners, binary analysis, sandboxing, and signed provenance checks are not implemented in this version. Do not use a TrustPull result as the sole basis for running untrusted code.
 
@@ -148,11 +152,15 @@ The repository includes Vercel Function adapters under `api/` and a `vercel.json
 3. Deploy, then check `https://<your-deployment>/api/health` for an `ok: true` response.
 4. Open the deployment URL and try a public GitHub repository scan and a ZIP review.
 
-The free Hobby plan is limited to personal, non-commercial use; review Vercel's current [Hobby terms and limits](https://vercel.com/docs/plans/hobby) before sharing commercially. Vercel Functions have a request-body size ceiling, so ZIP uploads are limited to 4 MB in this preview to leave room for multipart form data. The current extension still targets localhost and is not configured for this deployment. Set Supabase production redirects and auth configuration as described in [AUTH_SETUP.md](AUTH_SETUP.md) before enabling sign-in.
+The repository is configured as an early-access preview, not unrestricted production traffic. Before deploying scans publicly, create an Upstash Redis database and configure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in Vercel. Hosted scan endpoints fail closed if this shared limiter is missing or unreachable. Set a GitHub fine-grained token with public repository read access as `GITHUB_TOKEN` to avoid relying on GitHub's low unauthenticated API quota. Keep both values server-side and redeploy after setting them.
 
-This is for feedback, not unrestricted production traffic. The app's in-memory rate limit is not durable across serverless instances. Add persistent abuse controls, monitoring, privacy and retention terms, and a security review before relying on it as a public security service.
+Check `/api/health` for readiness. It returns `ok: false` and HTTP 503 until the shared limiter is configured and reachable; when ready, it indicates whether optional GitHub API access, sign-in, and AI advice are configured. The local development server uses a process-local in-memory throttle, which is suitable only for local testing. Set `TRUSTPULL_SCAN_LIMIT_PER_MINUTE` between 1 and 120 to change the per-minute limit. Vercel ZIP uploads remain limited to 4 MB. The current extension still targets localhost and is not configured for this deployment. Set Supabase production redirects and auth configuration as described in [AUTH_SETUP.md](AUTH_SETUP.md) before enabling sign-in.
 
-The local development server allows 30 scans per minute per IP by default; Vercel defaults to 8 per minute per function instance. Set `TRUSTPULL_SCAN_LIMIT_PER_MINUTE` to adjust this value (1–120). These in-memory limits are convenience throttles, not durable abuse protection.
+The free Vercel Hobby plan is limited to personal, non-commercial use; review Vercel's current [Hobby terms and limits](https://vercel.com/docs/plans/hobby) before sharing commercially. Billing, saved cross-device history, and team accounts are not implemented; the pricing page clearly marks paid plans unavailable. Before relying on TrustPull as a public security service, add operational monitoring, privacy and retention terms, queue-backed scan isolation, and independent security and detection-quality reviews.
+
+## Automated checks
+
+GitHub Actions runs Python compilation, unit tests, and the synthetic scanner benchmark on pushes and pull requests. Workflow actions are pinned to verified commit SHAs and Dependabot checks action and Python dependencies weekly. See [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ## Development checks
 

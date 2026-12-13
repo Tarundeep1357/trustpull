@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=trustpull-9654308" />
-    <link rel="stylesheet" href="details.css?v=trustpull-9654308" />
+    <link rel="stylesheet" href="styles.css?v=trustpull-real-screenshots-v7" />
+    <link rel="stylesheet" href="details.css?v=trustpull-real-screenshots-v7" />
   </head>
   <body>
     <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -27,11 +27,39 @@
       <div class="top-actions"><button class="nav-link" data-route="dashboard">Dashboard</button><button class="button button-dark button-small" data-action="sign-in">Sign in <span aria-hidden="true">↗</span></button><button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
     </header>
     <main id="page" tabindex="-1"></main>
-    <footer class="footer"><div class="footer-inner"><a class="brand footer-brand" href="#home" aria-label="TrustPull home"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 33 8v10c0 8-5 14-13 19C12 32 7 26 7 18V8l13-5Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m14 20 4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>trust<span class="brand-accent">pull</span></span></a><span class="footer-note">Know before you pull.</span><div class="footer-links"><a href="#pricing" data-route="pricing">Plans</a><a href="#extension" data-route="extension">Extension</a><a href="https://github.com/Tarundeep1357/trustpull/issues/new?template=feedback.yml" target="_blank" rel="noopener noreferrer">Give feedback ↗</a><span class="preview-tag">LIVE PUBLIC REPO SCANS · EARLY ACCESS</span></div></div><p class="disclaimer">TrustPull findings are limited static checks, not a malware verdict or guarantee of safety.</p></footer>
+    <footer class="footer"><div class="footer-inner"><a class="brand footer-brand" href="#home" aria-label="TrustPull home"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 33 8v10c0 8-5 14-13 19C12 32 7 26 7 18V8l13-5Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m14 20 4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>trust<span class="brand-accent">pull</span></span></a><span class="footer-note">Know before you pull.</span><div class="footer-links"><a href="#pricing" data-route="pricing">Plans</a><a href="#extension" data-route="extension">Extension</a><a href="#privacy" data-route="privacy">Privacy &amp; security</a><a href="https://github.com/Tarundeep1357/trustpull/issues/new?template=feedback.yml" target="_blank" rel="noopener noreferrer">Give feedback ↗</a><span class="preview-tag">LIVE PUBLIC REPO SCANS · EARLY ACCESS</span></div></div><p class="disclaimer">TrustPull findings are limited static checks, not a malware verdict or guarantee of safety.</p></footer>
     <div class="toast" role="status" aria-live="polite"></div>
-    <div class="modal-backdrop" id="modal" aria-hidden="true"><section class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="Close">×</button><div class="modal-icon">✦</div><p class="eyebrow">YOUR TRUSTPULL ACCOUNT</p><h2 id="modal-title">Sign in or create an account</h2><p class="modal-copy">Choose Google, Apple, email, or mobile. Provider sign-in activates after you configure Supabase Auth.</p><div class="auth-mode-tabs"><button type="button" class="active" data-auth-mode="login">Log in</button><button type="button" data-auth-mode="signup">Sign up</button></div><div class="auth-provider-grid"><button class="button button-outline" data-auth-action="google"><span class="provider-icon">G</span> Continue with Google</button><button class="button button-outline" data-auth-action="apple"><span class="provider-icon">●</span> Continue with Apple</button></div><div class="auth-divider"><span>or use email</span></div><form id="email-auth-form"><label class="field-label" for="auth-email">Email address</label><input id="auth-email" class="text-input" type="email" placeholder="you@example.com" autocomplete="email" required/><label class="field-label" for="auth-password">Password</label><input id="auth-password" class="text-input" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8" required/><button class="button button-dark modal-submit" type="submit" id="email-auth-submit">Log in</button></form><div class="auth-divider"><span>or verify your phone</span></div><form id="phone-auth-form"><label class="field-label" for="auth-phone">Mobile number (include country code)</label><div class="phone-row"><input id="auth-phone" class="text-input" type="tel" placeholder="+1 555 010 1234" autocomplete="tel"/><button class="button button-outline" type="submit" id="phone-send">Send code</button></div><div id="phone-code-row" hidden><label class="field-label" for="auth-phone-code">Verification code</label><input id="auth-phone-code" class="text-input" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code"/><button class="button button-dark modal-submit" type="button" data-auth-action="phone-verify">Verify and sign in</button></div></form><div id="auth-status" class="auth-status" role="status" aria-live="polite">Set up authentication first. See AUTH_SETUP.md.</div><p class="modal-foot">TrustPull never receives your authentication provider passwords.</p></section></div>
+    <div class="modal-backdrop" id="modal" aria-hidden="true">
+      <section class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="auth-description">
+        <button class="modal-close" data-action="close-modal" aria-label="Close sign in">×</button>
+        <div class="modal-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3 33 8v10c0 8-5 14-13 19C12 32 7 26 7 18V8l13-5Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m14 20 4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <p class="eyebrow">YOUR TRUSTPULL ACCOUNT</p>
+        <h2 id="modal-title">Sign in or create an account</h2>
+        <p class="modal-copy" id="auth-description">Sign-in and account features are still being configured. You can scan a public repository without an account.</p>
+        <div id="auth-standard">
+          <div class="auth-mode-tabs" role="tablist" aria-label="Account action"><button type="button" class="active" data-auth-mode="login" role="tab" aria-selected="true">Log in</button><button type="button" data-auth-mode="signup" role="tab" aria-selected="false">Sign up</button></div>
+          <div class="auth-provider-grid"><button type="button" class="button button-outline" data-auth-action="google"><span class="provider-icon" aria-hidden="true">G</span> Continue with Google</button><button type="button" class="button button-outline" data-auth-action="apple"><span class="provider-icon" aria-hidden="true">●</span> Continue with Apple</button></div>
+          <div class="auth-divider"><span>or use email</span></div>
+          <form id="email-auth-form" novalidate>
+            <label class="field-label" for="auth-email">Email address</label><input id="auth-email" class="text-input" type="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required />
+            <label class="field-label" for="auth-password">Password</label><input id="auth-password" class="text-input" type="password" placeholder="Enter your password" autocomplete="current-password" minlength="8" maxlength="128" required />
+            <button class="button button-dark modal-submit" type="submit" id="email-auth-submit">Log in</button>
+          </form>
+          <button type="button" class="auth-link" id="forgot-password-button" data-auth-action="forgot-password">Forgot password?</button>
+          <div class="auth-divider"><span>or use your phone</span></div>
+          <form id="phone-auth-form" novalidate>
+            <label class="field-label" for="auth-phone">Mobile number (include country code)</label><div class="phone-row"><input id="auth-phone" class="text-input" type="tel" placeholder="+1 555 010 1234" autocomplete="tel" maxlength="16" inputmode="tel" required /><button class="button button-outline" type="submit" id="phone-send">Send code</button></div>
+            <div id="phone-code-row" hidden><label class="field-label" for="auth-phone-code">Verification code</label><input id="auth-phone-code" class="text-input" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="Enter the SMS code"/><button class="button button-dark modal-submit" type="button" data-auth-action="phone-verify">Verify and sign in</button></div>
+          </form>
+        </div>
+        <form id="password-reset-form" hidden novalidate><label class="field-label" for="reset-email">Email address</label><input id="reset-email" class="text-input" type="email" autocomplete="email" maxlength="254" required /><button class="button button-dark modal-submit" type="submit">Send reset link</button><button type="button" class="auth-link" data-auth-action="back-to-login">Back to sign in</button></form>
+        <form id="password-update-form" hidden novalidate><label class="field-label" for="new-password">New password</label><input id="new-password" class="text-input" type="password" autocomplete="new-password" minlength="12" maxlength="128" required /><p class="auth-help">Use at least 12 characters. Avoid passwords used on other sites.</p><button class="button button-dark modal-submit" type="submit">Update password</button></form>
+        <div id="auth-status" class="auth-status" role="status" aria-live="polite">Checking authentication setup…</div>
+        <p class="modal-foot">Your browser sends credentials directly to Supabase. TrustPull does not receive or store your password or SMS code.</p>
+      </section>
+    </div>
     <script src="auth-config.js"></script>
-    <script src="app.js?v=trustpull-9654308"></script>
+    <script src="app.js?v=trustpull-real-screenshots-v7"></script>
     <script type="module" src="auth.js"></script>
   </body>
 </html>

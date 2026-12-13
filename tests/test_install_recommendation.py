@@ -10,20 +10,20 @@ class InstallRecommendationTests(unittest.TestCase):
         self.assertIn("hold off", result["title"])
         self.assertIn("1 high-attention", result["reason"])
 
-    def test_review_signal_does_not_automatically_clear_repository(self):
+    def test_actionable_review_signal_requires_review_not_a_clean_yes(self):
         result = server.recommend_install({"high": 0, "review": 2}, False, "complete")
-        self.assertEqual(result["decision"], "no")
-        self.assertIn("review", result["title"])
+        self.assertEqual(result["decision"], "review")
+        self.assertIn("REVIEW", result["title"])
 
     def test_incomplete_coverage_cannot_return_yes(self):
         result = server.recommend_install({"high": 0, "review": 0}, True, "complete")
-        self.assertEqual(result["decision"], "no")
-        self.assertIn("coverage", result["title"])
+        self.assertEqual(result["decision"], "incomplete")
+        self.assertIn("CAN’T DECIDE", result["title"])
 
     def test_capped_advisory_scan_cannot_return_yes(self):
         result = server.recommend_install({"high": 0, "review": 0}, False, "limited")
-        self.assertEqual(result["decision"], "no")
-        self.assertIn("coverage", result["title"])
+        self.assertEqual(result["decision"], "incomplete")
+        self.assertIn("CAN’T DECIDE", result["title"])
 
     def test_clean_supported_scan_returns_cautious_yes_not_safety_claim(self):
         result = server.recommend_install({"high": 0, "review": 0}, False, "not_available")
