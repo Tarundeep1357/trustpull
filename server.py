@@ -319,13 +319,10 @@ def public_auth_config() -> dict:
     if not valid_url or not is_public_key:
         return {"supabaseUrl": "", "supabaseAnonKey": "", "analyticsEnabled": False}
     redis_url = urllib.parse.urlsplit(os.environ.get("UPSTASH_REDIS_REST_URL", "").strip())
-    required = [
-        os.environ.get("VERCEL") == "1",
-        bool((os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()),
-        bool(os.environ.get("TRUSTPULL_ANALYTICS_OWNER_EMAIL", "").strip() or os.environ.get("TRUSTPULL_ANALYTICS_OWNER_USER_ID", "").strip()),
-        bool(os.environ.get("CRON_SECRET", "").strip()),
-        bool(redis_url.scheme == "https" and redis_url.hostname and os.environ.get("UPSTASH_REDIS_REST_TOKEN", "").strip()),
-    ]
+    has_shared_limiter = bool(redis_url.scheme == "https" and redis_url.hostname and os.environ.get("UPSTASH_REDIS_REST_TOKEN", "").strip())
+    required = [bool((os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip())]
+    if os.environ.get("VERCEL") == "1":
+        required.append(has_shared_limiter)
     for origin_name in ("TRUSTPULL_PUBLIC_SITE_ORIGIN", "TRUSTPULL_ANALYTICS_PORTAL_ORIGIN"):
         origin = urllib.parse.urlsplit(os.environ.get(origin_name, "").strip())
         required.append(origin.scheme == "https" and bool(origin.hostname) and not origin.username and not origin.password and not origin.query and not origin.fragment and origin.path in {"", "/"})
@@ -383,12 +380,12 @@ def analytics_service_request(method: str, path: str, payload: dict | None = Non
         raise ScanError("Usage analytics storage is temporarily unavailable.", 503) from exc
 
 
-def analytics_owner(user: dict) -> bool:
-    allowed_email = os.environ.get("TRUSTPULL_ANALYTICS_OWNER_EMAIL", "").strip().lower()
-    allowed_user_id = os.environ.get("TRUSTPULL_ANALYTICS_OWNER_USER_ID", "").strip().lower()
-    email = str(user.get("email") or "").strip().lower()
-    user_id = str(user.get("id") or "").strip().lower()
-    return bool((allowed_email and email == allowed_email) or (allowed_user_id and user_id == allowed_user_id))
+def analytics_owner(user_id: str) -> bool:
+    """Check the database-owned allowlist; no client-supplied email is trusted."""
+    result = analytics_service_request(
+        "POST", "rest/v1/rpc/trustpull_analytics_is_owner", {"p_user_id": user_id}
+    )
+    return result.get("data") is True or result.get("is_owner") is True
 
 
 def get_text(url: str, max_bytes: int = MAX_FILE_BYTES) -> tuple[str, bool]:
@@ -1117,19 +1114,35 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        portal_origin = os.environ.get("TRUSTPULL_ANALYTICS_PORTAL_ORIGIN", "").strip().rstrip("/")
+        origin = self.headers.get("Origin", "").strip().rstrip("/")
+        if self.path.startswith("/api/analytics_summary") and portal_origin and origin == portal_origin:
+            self.send_header("Access-Control-Allow-Origin", portal_origin)
+            self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+            self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Vary", "Origin")
         super().end_headers()
 
     def do_OPTIONS(self):
-        if self.path.startswith("/api/"):
+        portal_origin = os.environ.get("TRUSTPULL_ANALYTICS_PORTAL_ORIGIN", "").strip().rstrip("/")
+        origin = self.headers.get("Origin", "").strip().rstrip("/")
+        if self.path.startswith("/api/analytics_summary") and portal_origin and origin == portal_origin:
             self.send_response(204)
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type")
             self.end_headers()
             return
-        self.send_error(404)
+        self.send_json(403, {"error": "Origin is not allowed."})
 
     def do_GET(self):
+        if self.path.startswith("/api/analytics_summary"):
+            try:
+                import usage_analytics
+                token = usage_analytics.access_token(self.headers.get("Authorization", ""))
+                if not token:
+                    raise ScanError("Sign in with the owner account to continue.", 401)
+                return self.send_json(200, usage_analytics.summary(token, usage_analytics.parse_days(self.path)))
+            except Exception as exc:
+                return self.send_analytics_failure(exc)
         if self.path == "/api/health":
             return self.send_json(200, {"ok": True, "service": "TrustPull MVP", "scan_mode": "public GitHub static analysis and OSV dependency advisories"})
         if self.path == "/api/config":
@@ -1137,6 +1150,8 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
+        if self.path in {"/api/analytics_event", "/api/analytics_delete"}:
+            return self.analytics_post()
         if self.path not in {"/api/scan", "/api/scan-zip", "/api/scan_zip", "/api/project-advice"}:
             return self.send_error(404)
         ip = self.client_address[0]
@@ -1175,13 +1190,47 @@ class Handler(SimpleHTTPRequestHandler):
             LOGGER.exception("Unexpected scan failure (%s)", incident_id)
             self.send_json(500, {"error": "The scan failed unexpectedly. Try again later.", "incident_id": incident_id})
 
+    def send_analytics_failure(self, exc: Exception):
+        if isinstance(exc, ScanError):
+            return self.send_json(exc.status, {"error": str(exc)})
+        if isinstance(exc, (json.JSONDecodeError, UnicodeDecodeError)):
+            return self.send_json(400, {"error": "Request must be valid JSON."})
+        LOGGER.exception("Unexpected analytics request failure")
+        return self.send_json(500, {"error": "The analytics request failed."})
+
+    def analytics_post(self):
+        expected = os.environ.get("TRUSTPULL_PUBLIC_SITE_ORIGIN", "").strip().rstrip("/")
+        origin = self.headers.get("Origin", "").strip().rstrip("/")
+        if expected and origin != expected:
+            return self.send_json(403, {"error": "Origin is not allowed."})
+        if os.environ.get("VERCEL") == "1" and not expected:
+            return self.send_json(503, {"error": "Analytics collection is not configured."})
+        address = self.headers.get("x-real-ip", "").strip() if os.environ.get("VERCEL") == "1" else self.client_address[0]
+        if not address or not analytics_limited(address):
+            return self.send_json(503, {"error": "Analytics is temporarily unavailable; scans are unaffected."})
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length < 1 or length > 2_048:
+                raise ScanError("Invalid request size.", 413)
+            payload = json.loads(self.rfile.read(length))
+            if not isinstance(payload, dict):
+                raise ScanError("Expected a JSON object.")
+            import usage_analytics
+            token = usage_analytics.access_token(self.headers.get("Authorization", ""))
+            if self.path == "/api/analytics_event":
+                usage_analytics.record_event(payload, token)
+                return self.send_json(202, {"accepted": True})
+            usage_analytics.delete_events(payload, token)
+            return self.send_json(200, {"deleted": True})
+        except Exception as exc:
+            return self.send_analytics_failure(exc)
+
     def send_json(self, status: int, payload: dict):
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
         self.wfile.write(data)
 

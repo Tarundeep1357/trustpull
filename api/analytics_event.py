@@ -1,13 +1,11 @@
 """Opt-in, low-data analytics ingestion for TrustPull's early-access beta."""
 from __future__ import annotations
 
-import hashlib
 import json
 import os
-import re
-import uuid
 
 import server
+import usage_analytics
 from vercel_api import VercelHandler
 
 
@@ -26,47 +24,7 @@ class handler(VercelHandler):
             payload = json.loads(self.read_body(2_048))
             if not isinstance(payload, dict):
                 raise server.ScanError("Expected a JSON object.")
-            try:
-                event_id = str(uuid.UUID(str(payload.get("event_id", ""))))
-                visitor_id = str(uuid.UUID(str(payload.get("visitor_id", ""))))
-            except ValueError as exc:
-                raise server.ScanError("Invalid analytics event identifiers.") from exc
-            event_type = str(payload.get("event_type", ""))
-            if event_type not in {"page_view", "login", "scan_completed"}:
-                raise server.ScanError("Unsupported analytics event.")
-
-            user = None
-            auth_header = self.headers.get("Authorization", "")
-            if auth_header.startswith("Bearer "):
-                user = server.analytics_auth_user(auth_header[7:].strip())
-            if event_type == "login" and not user:
-                raise server.ScanError("A verified sign-in is required for this event.", 401)
-
-            name = ""
-            actor_id = None
-            if user:
-                actor_id = str(uuid.UUID(str(user["id"])))
-                metadata = user.get("user_metadata") or {}
-                if not isinstance(metadata, dict):
-                    metadata = {}
-                name = str(metadata.get("full_name") or metadata.get("name") or "").strip()
-                name = re.sub(r"[\x00-\x1f\x7f]", "", name)[:80] or None
-
-            # Browser-generated random IDs are one-way hashed before storage.
-            visitor_hash = hashlib.sha256(visitor_id.encode("ascii")).hexdigest()
-            row = {
-                "event_id": event_id,
-                "event_type": event_type,
-                "actor_id": actor_id,
-                "display_name": name,
-                "visitor_hash": visitor_hash,
-            }
-            server.analytics_service_request(
-                "POST",
-                "rest/v1/trustpull_usage_events?on_conflict=event_id",
-                row,
-                {"Prefer": "resolution=ignore-duplicates,return=minimal"},
-            )
+            usage_analytics.record_event(payload, usage_analytics.access_token(self.headers.get("Authorization", "")))
             self.send_json(202, {"accepted": True})
         except Exception as exc:
             self.handle_failure(exc)

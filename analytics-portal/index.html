@@ -21,7 +21,7 @@
     </section>
     <section id="denied" class="login-card" hidden><div class="kicker">ACCESS RESTRICTED</div><h1>Owner access required</h1><p id="denied-message">This account is not allowed to view analytics.</p><button id="denied-signout" class="secondary">Sign out</button></section>
     <section id="dashboard" hidden>
-      <div class="heading"><div><div class="kicker">PRIVATE PRODUCT HEALTH</div><h1>Usage at a glance</h1><p>Consent-based counts only · refreshed <span id="updated">—</span></p></div><div class="toolbar"><label for="period">Period</label><select id="period"><option value="1">Today</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="365">12 months</option></select><button id="refresh" class="secondary">Refresh</button><button id="signout" class="secondary">Sign out</button></div></div>
+      <div class="heading"><div><div class="kicker">PRIVATE PRODUCT HEALTH</div><h1>Usage at a glance</h1><p>Consent-based counts only · refreshed <span id="updated">—</span></p><span id="live-connection" class="live-connection">Live · connecting…</span></div><div class="toolbar"><label for="period">Period</label><select id="period"><option value="1">Today</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="365">12 months</option></select><button id="refresh" class="secondary">Refresh</button><button id="signout" class="secondary">Sign out</button></div></div>
       <p id="dashboard-status" class="status" role="status"></p>
       <div class="privacy-note"><b>Privacy:</b> visitors and scans are counted only after opt-in. Anonymous browsers use short-lived hashed groups with no names or IDs shown. Names below appear only for signed-in users who opted in. No repository URL, source code, email, or IP address is shown.</div>
       <section id="metrics" class="metrics" aria-label="Usage totals"></section>
@@ -31,6 +31,7 @@
       <p class="footnote">The 12-month chart uses anonymous daily totals. Unique browser and scanner counts are available for the last 90 days only. Counts are directional beta analytics, not billing records.</p>
     </section>
   </main>
-  <script type="module" src="portal.js?v=1"></script>
+    <script src="portal-config.js"></script>
+    <script type="module" src="portal.js?v=2"></script>
 </body>
 </html>

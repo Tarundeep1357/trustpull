@@ -1,12 +1,12 @@
 """Authenticated, scoped deletion for opted-in analytics records."""
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import uuid
 
 import server
+import usage_analytics
 from vercel_api import VercelHandler
 
 
@@ -25,25 +25,7 @@ class handler(VercelHandler):
             payload = json.loads(self.read_body(1_024))
             if not isinstance(payload, dict):
                 raise server.ScanError("Expected a JSON object.")
-            try:
-                visitor_id = str(uuid.UUID(str(payload.get("visitor_id", ""))))
-            except ValueError as exc:
-                raise server.ScanError("Invalid browser identifier.") from exc
-            visitor_hash = hashlib.sha256(visitor_id.encode("ascii")).hexdigest()
-            server.analytics_service_request(
-                "DELETE",
-                f"rest/v1/trustpull_usage_events?visitor_hash=eq.{visitor_hash}",
-                extra_headers={"Prefer": "return=minimal"},
-            )
-            token = self.headers.get("Authorization", "")
-            if token.startswith("Bearer "):
-                user = server.analytics_auth_user(token[7:].strip())
-                actor_id = str(uuid.UUID(str(user["id"])))
-                server.analytics_service_request(
-                    "DELETE",
-                    f"rest/v1/trustpull_usage_events?actor_id=eq.{actor_id}",
-                    extra_headers={"Prefer": "return=minimal"},
-                )
+            usage_analytics.delete_events(payload, usage_analytics.access_token(self.headers.get("Authorization", "")))
             self.send_json(200, {"deleted": True})
         except Exception as exc:
             self.handle_failure(exc)

@@ -25,9 +25,7 @@ function prettyDate(value) {
 function count(value) { return Number(value || 0).toLocaleString(); }
 
 async function loadConfig() {
-  const response = await fetch("/api/config", { cache: "no-store" });
-  if (!response.ok) throw new Error("Portal configuration could not be loaded.");
-  const config = await response.json();
+  const config = window.TRUSTPULL_ANALYTICS_CONFIG || {};
   if (!config.supabaseUrl || !config.supabaseAnonKey || !config.analyticsApiUrl) {
     throw new Error("The owner portal is not configured yet. Contact the site operator.");
   }
@@ -51,6 +49,27 @@ async function loadConfig() {
   currentSession = data.session;
   if (currentSession) await loadSummary();
   else show("login");
+}
+
+let liveChannel;
+let liveRefreshTimer;
+let refreshQueued = false;
+function subscribeToLiveEvents() {
+  if (liveChannel || !supabase || !currentSession) return;
+  liveChannel = supabase.channel("trustpull-usage-live")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "trustpull_usage_events" }, () => {
+      clearTimeout(liveRefreshTimer);
+      liveRefreshTimer = setTimeout(() => {
+        if (loading) refreshQueued = true;
+        else void loadSummary();
+      }, 300);
+    })
+    .subscribe((status) => {
+      const indicator = $("#live-connection");
+      if (!indicator) return;
+      indicator.textContent = status === "SUBSCRIBED" ? "Live · WebSocket connected" : `Live · ${status.toLowerCase()}`;
+      indicator.classList.toggle("connected", status === "SUBSCRIBED");
+    });
 }
 
 function buildMetrics(totals = {}, days = 30) {
@@ -143,9 +162,13 @@ async function loadSummary() {
     buildPeople(data.people || []); buildActivity(data.recent_activity || []);
     $("#updated").textContent = prettyDate(data.generated_at);
     setStatus(`Showing opt-in usage for ${days === 365 ? "the last 12 months" : days === 1 ? "today" : `the last ${days} days`}.`);
+    subscribeToLiveEvents();
   } catch (error) {
     setStatus(error.message || "Could not load analytics.", true);
-  } finally { loading = false; }
+  } finally {
+    loading = false;
+    if (refreshQueued) { refreshQueued = false; void loadSummary(); }
+  }
 }
 
 $("#login-form").addEventListener("submit", async (event) => {
@@ -163,7 +186,7 @@ $("#login-form").addEventListener("submit", async (event) => {
     $("#login-status").textContent = "Sign-in could not be verified. Check your credentials and portal access.";
   } finally { button.disabled = false; $("#password").value = ""; }
 });
-async function signOut() { await supabase?.auth.signOut({ scope: "local" }); currentSession = null; show("login"); }
+async function signOut() { if (liveChannel) { await supabase.removeChannel(liveChannel); liveChannel = null; } await supabase?.auth.signOut({ scope: "local" }); currentSession = null; show("login"); }
 $("#signout").addEventListener("click", signOut);
 $("#denied-signout").addEventListener("click", signOut);
 $("#refresh").addEventListener("click", loadSummary);
