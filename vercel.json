@@ -6,6 +6,9 @@
       "includeFiles": "models/trustpull-ml-v1.json"
     }
   },
+  "crons": [
+    { "path": "/api/analytics_cleanup", "schedule": "0 4 * * *" }
+  ],
   "rewrites": [
     { "source": "/api/scan-zip", "destination": "/api/scan_zip" }
   ],

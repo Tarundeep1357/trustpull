@@ -28,6 +28,7 @@
     </header>
     <main id="page" tabindex="-1"></main>
     <footer class="footer"><div class="footer-inner"><a class="brand footer-brand" href="#home" aria-label="TrustPull home"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 33 8v10c0 8-5 14-13 19C12 32 7 26 7 18V8l13-5Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m14 20 4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>trust<span class="brand-accent">pull</span></span></a><span class="footer-note">Know before you pull.</span><div class="footer-links"><a href="#pricing" data-route="pricing">Plans</a><a href="#extension" data-route="extension">Extension</a><a href="#privacy" data-route="privacy">Privacy</a><a href="#terms" data-route="terms">Terms draft</a><a href="https://github.com/Tarundeep1357/trustpull/issues/new?template=feedback.yml" target="_blank" rel="noopener noreferrer">Give feedback ↗</a><span class="preview-tag">LIVE PUBLIC REPO SCANS · EARLY ACCESS</span></div></div><p class="disclaimer">TrustPull findings are limited static checks, not a malware verdict or guarantee of safety.</p></footer>
+    <section id="analytics-consent" class="analytics-consent" aria-label="Optional usage analytics" hidden><div><strong>Help us improve TrustPull?</strong><p>Optional analytics count visits and completed scans. If you sign in, your account name and event times are included. Anonymous scans are grouped by a one-way hashed browser ID for up to 90 days; the portal does not show anonymous names or IDs. Repository links, code, email, and IP addresses are not stored in this analytics database. Read the <a href="#privacy" data-route="privacy">privacy details</a>.</p></div><div class="analytics-consent-actions"><button type="button" class="button button-outline" data-analytics-consent="no">No thanks</button><button type="button" class="button button-dark" data-analytics-consent="yes">Allow analytics</button></div></section>
     <div class="toast" role="status" aria-live="polite"></div>
     <div class="modal-backdrop" id="modal" aria-hidden="true">
       <section class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="auth-description">
@@ -41,6 +42,7 @@
           <div class="auth-provider-grid"><button type="button" class="button button-outline" data-auth-action="google"><span class="provider-icon" aria-hidden="true">G</span> Continue with Google</button><button type="button" class="button button-outline" data-auth-action="apple"><span class="provider-icon" aria-hidden="true">●</span> Continue with Apple</button></div>
           <div class="auth-divider"><span>or use email</span></div>
           <form id="email-auth-form" novalidate>
+            <label id="auth-name-label" class="field-label" for="auth-name" hidden>Display name (optional)</label><input id="auth-name" class="text-input" type="text" autocomplete="name" maxlength="80" placeholder="Your name" hidden />
             <label class="field-label" for="auth-email">Email address</label><input id="auth-email" class="text-input" type="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required />
             <label class="field-label" for="auth-password">Password</label><input id="auth-password" class="text-input" type="password" placeholder="Enter your password" autocomplete="current-password" minlength="8" maxlength="128" required />
             <button class="button button-dark modal-submit" type="submit" id="email-auth-submit">Log in</button>
@@ -59,7 +61,8 @@
       </section>
     </div>
     <script src="auth-config.js"></script>
-    <script src="app.js?v=trustpull-real-screenshots-v7"></script>
+    <script src="analytics.js?v=trustpull-analytics-v1"></script>
+    <script src="app.js?v=trustpull-analytics-v1"></script>
     <script type="module" src="auth.js"></script>
   </body>
 </html>

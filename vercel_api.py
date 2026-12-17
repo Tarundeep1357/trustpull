@@ -19,7 +19,23 @@ class VercelHandler(BaseHTTPRequestHandler):
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        allowed = os.environ.get("TRUSTPULL_ANALYTICS_PORTAL_ORIGIN", "").strip().rstrip("/")
+        origin = self.headers.get("Origin", "").strip().rstrip("/")
+        if self.path.startswith("/api/analytics_summary") and allowed and origin == allowed:
+            self.send_header("Access-Control-Allow-Origin", allowed)
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+            self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Vary", "Origin")
         super().end_headers()
+
+    def do_OPTIONS(self):
+        allowed = os.environ.get("TRUSTPULL_ANALYTICS_PORTAL_ORIGIN", "").strip().rstrip("/")
+        origin = self.headers.get("Origin", "").strip().rstrip("/")
+        if not self.path.startswith("/api/analytics_summary") or not allowed or origin != allowed:
+            return self.send_json(403, {"error": "Origin is not allowed."})
+        self.send_response(204)
+        self.end_headers()
 
     def send_json(self, status: int, payload: dict):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")

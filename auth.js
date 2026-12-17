@@ -76,6 +76,10 @@ function setMode(mode) {
   });
   const submit = document.querySelector("#email-auth-submit");
   if (submit) submit.textContent = authMode === "signup" ? "Create account" : "Log in";
+  const nameLabel = document.querySelector("#auth-name-label");
+  const nameInput = document.querySelector("#auth-name");
+  if (nameLabel) nameLabel.hidden = authMode !== "signup";
+  if (nameInput) nameInput.hidden = authMode !== "signup";
   const password = document.querySelector("#auth-password");
   if (password) {
     password.autocomplete = authMode === "signup" ? "new-password" : "current-password";
@@ -172,6 +176,7 @@ async function client() {
           status("Reset link verified. Choose a new password.");
         } else if (session?.user && ["SIGNED_IN", "TOKEN_REFRESHED"].includes(event)) {
           closeModal();
+          if (event === "SIGNED_IN") window.trustPullAnalytics?.track("login");
         }
       });
       authClient.auth.getSession().then(({ data }) => updateAccountButton(data?.session));
@@ -283,8 +288,9 @@ document.querySelector("#email-auth-form")?.addEventListener("submit", (event) =
   status(authMode === "signup" ? "Creating your account…" : "Signing in…");
   const button = document.querySelector("#email-auth-submit");
   safely(async (sb) => {
+    const displayName = document.querySelector("#auth-name")?.value.trim().slice(0, 80) || "";
     const result = authMode === "signup"
-      ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: authRedirect() } })
+      ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: authRedirect(), data: displayName ? { full_name: displayName } : {} } })
       : await sb.auth.signInWithPassword({ email, password });
     if (result.error) throw result.error;
     if (authMode === "signup" && !result.data.session) {
@@ -353,6 +359,15 @@ document.querySelector("#phone-auth-form")?.addEventListener("submit", (event) =
 
 window.trustPullAuth = {
   isConfigured: configured,
+  async getAccessToken() {
+    try {
+      const sb = await client();
+      const { data } = await sb.auth.getSession();
+      return data?.session?.access_token || null;
+    } catch {
+      return null;
+    }
+  },
   resetView() {
     setView("standard");
     setMode("login");

@@ -68,6 +68,7 @@ try:
 except ValueError:
     SCAN_LIMIT_PER_MINUTE = DEFAULT_SCAN_LIMIT
 _hits: dict[str, list[float]] = {}
+_analytics_hits: dict[str, list[float]] = {}
 _hit_lock = threading.Lock()
 _osv_cache: dict[str, tuple[float, list[dict], str]] = {}
 _osv_lock = threading.Lock()
@@ -148,6 +149,52 @@ def limited(ip: str) -> bool:
             return False
         recent.append(now)
         _hits[ip] = recent
+        return True
+
+
+def analytics_limited(ip: str) -> bool:
+    """Rate-limit optional telemetry without storing IP addresses in analytics."""
+    try:
+        limit = max(1, min(600, int(os.environ.get("TRUSTPULL_ANALYTICS_LIMIT_PER_MINUTE", "90"))))
+    except ValueError:
+        limit = 90
+    redis_url = os.environ.get("UPSTASH_REDIS_REST_URL", "").strip().rstrip("/")
+    redis_token = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "").strip()
+    if redis_url or redis_token:
+        if not redis_url or not redis_token or not redis_url.startswith("https://"):
+            return False
+        bucket = int(time.time() // 60)
+        address_hash = hashlib.sha256(ip.encode("utf-8", errors="replace")).hexdigest()
+        key = f"trustpull:analytics-rate:{address_hash}:{bucket}"
+        script = "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end; return n"
+        request = urllib.request.Request(
+            redis_url,
+            data=json.dumps(["EVAL", script, "1", key, "75"]).encode("utf-8"),
+            headers={"Authorization": f"Bearer {redis_token}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=4, context=TLS_CONTEXT) as response:
+                result = json.loads(response.read(16_384))
+            return isinstance(result, dict) and result.get("error") is None and int(result.get("result", 0)) <= limit
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError, OSError):
+            LOGGER.warning("Shared analytics rate limiter unavailable")
+            return False
+    if os.environ.get("VERCEL") == "1":
+        return False
+    now = time.time()
+    with _hit_lock:
+        for address, stamps in list(_analytics_hits.items()):
+            active = [stamp for stamp in stamps if now - stamp < 60]
+            if active:
+                _analytics_hits[address] = active
+            else:
+                _analytics_hits.pop(address, None)
+        recent = _analytics_hits.get(ip, [])
+        if len(recent) >= limit:
+            return False
+        recent.append(now)
+        _analytics_hits[ip] = recent
         return True
 
 
@@ -270,8 +317,78 @@ def public_auth_config() -> dict:
         except (ValueError, UnicodeDecodeError, json.JSONDecodeError, AttributeError):
             is_public_key = False
     if not valid_url or not is_public_key:
-        return {"supabaseUrl": "", "supabaseAnonKey": ""}
-    return {"supabaseUrl": value.rstrip("/"), "supabaseAnonKey": key}
+        return {"supabaseUrl": "", "supabaseAnonKey": "", "analyticsEnabled": False}
+    redis_url = urllib.parse.urlsplit(os.environ.get("UPSTASH_REDIS_REST_URL", "").strip())
+    required = [
+        os.environ.get("VERCEL") == "1",
+        bool((os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()),
+        bool(os.environ.get("TRUSTPULL_ANALYTICS_OWNER_EMAIL", "").strip() or os.environ.get("TRUSTPULL_ANALYTICS_OWNER_USER_ID", "").strip()),
+        bool(os.environ.get("CRON_SECRET", "").strip()),
+        bool(redis_url.scheme == "https" and redis_url.hostname and os.environ.get("UPSTASH_REDIS_REST_TOKEN", "").strip()),
+    ]
+    for origin_name in ("TRUSTPULL_PUBLIC_SITE_ORIGIN", "TRUSTPULL_ANALYTICS_PORTAL_ORIGIN"):
+        origin = urllib.parse.urlsplit(os.environ.get(origin_name, "").strip())
+        required.append(origin.scheme == "https" and bool(origin.hostname) and not origin.username and not origin.password and not origin.query and not origin.fragment and origin.path in {"", "/"})
+    return {
+        "supabaseUrl": value.rstrip("/"),
+        "supabaseAnonKey": key,
+        "analyticsEnabled": all(required),
+    }
+
+
+def analytics_auth_user(access_token: str) -> dict:
+    """Verify a Supabase access token and return its trusted user record."""
+    base = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+    anon = os.environ.get("SUPABASE_ANON_KEY", "").strip()
+    if not base or not anon or not access_token or len(access_token) > 8192:
+        raise ScanError("Analytics authentication is unavailable.", 503)
+    request = urllib.request.Request(
+        f"{base}/auth/v1/user",
+        headers={"apikey": anon, "Authorization": f"Bearer {access_token}", "Accept": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=8, context=TLS_CONTEXT) as response:
+            user = json.loads(response.read(32_768))
+        if not isinstance(user, dict) or not user.get("id"):
+            raise ValueError("Invalid user")
+        return user
+    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError, OSError) as exc:
+        raise ScanError("Sign in again to use the analytics portal.", 401) from exc
+
+
+def analytics_service_request(method: str, path: str, payload: dict | None = None, extra_headers: dict | None = None) -> dict:
+    """Call Supabase with the server-only service key; never return it to clients."""
+    base = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+    key = (os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_SECRET_KEY") or "").strip()
+    if not base or not key:
+        raise ScanError("Usage analytics storage is not configured yet.", 503)
+    body = json.dumps(payload).encode("utf-8") if payload is not None else None
+    headers = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json", "Accept": "application/json"}
+    headers.update(extra_headers or {})
+    request = urllib.request.Request(
+        f"{base}/{path.lstrip('/')}", data=body,
+        headers=headers,
+        method=method,
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=8, context=TLS_CONTEXT) as response:
+            raw = response.read(512_000)
+        result = json.loads(raw) if raw else {}
+        return result if isinstance(result, dict) else {"data": result}
+    except urllib.error.HTTPError as exc:
+        LOGGER.warning("Supabase analytics request failed with status %s", exc.code)
+        raise ScanError("Usage analytics storage is temporarily unavailable.", 503) from exc
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+        LOGGER.warning("Supabase analytics service unavailable: %s", type(exc).__name__)
+        raise ScanError("Usage analytics storage is temporarily unavailable.", 503) from exc
+
+
+def analytics_owner(user: dict) -> bool:
+    allowed_email = os.environ.get("TRUSTPULL_ANALYTICS_OWNER_EMAIL", "").strip().lower()
+    allowed_user_id = os.environ.get("TRUSTPULL_ANALYTICS_OWNER_USER_ID", "").strip().lower()
+    email = str(user.get("email") or "").strip().lower()
+    user_id = str(user.get("id") or "").strip().lower()
+    return bool((allowed_email and email == allowed_email) or (allowed_user_id and user_id == allowed_user_id))
 
 
 def get_text(url: str, max_bytes: int = MAX_FILE_BYTES) -> tuple[str, bool]:
