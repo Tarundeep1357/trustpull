@@ -8,21 +8,21 @@ Trying the preview? [Send product feedback](https://github.com/Tarundeep1357/tru
 
 ## Preview
 
-These images show the website and two real repository scan reports supplied for this project. The reports are saved examples, not live results: [distributed-ai-inference-cloud](demo/distributed-ai-inference-cloud.json) and [OWASP NodeGoat](demo/owasp-nodegoat.json). Pricing reflects the current free early-access preview; paid plans are not purchasable. The plans screenshot shows an earlier UI, and the extension remains a design preview.
+The website, extension, and pricing images below were captured from the running local build on December 18, 2026. The two report images show stored scan snapshots from this project, not scans run during screenshot capture or current assessments: [distributed-ai-inference-cloud](demo/distributed-ai-inference-cloud.json) and [OWASP NodeGoat](demo/owasp-nodegoat.json). Re-scan a repository for current results. The extension image is a design preview; the plans image reflects the current early-access pricing page, where paid plans are not available to purchase.
 
 ### Website
 
-![TrustPull website home and TrustPull repository scan sample](screenshots/trustpull-home.png)
+![TrustPull website homepage with repository scan form and saved report examples](screenshots/trustpull-home.png)
 
-### Repository scan examples
+### Stored repository scan examples
 
 **YES — `Tarundeep1357/distributed-ai-inference-cloud`**
 
-![Real TrustPull scan report for distributed-ai-inference-cloud with a cautious YES recommendation](screenshots/trustpull-sample-yes.png)
+![Stored TrustPull scan snapshot for distributed-ai-inference-cloud with a cautious YES recommendation](screenshots/trustpull-sample-yes.png)
 
 **NO — `OWASP/NodeGoat`**
 
-![Real TrustPull scan report for OWASP NodeGoat with a NO recommendation](screenshots/trustpull-sample-no.png)
+![Stored TrustPull scan snapshot for OWASP NodeGoat with a NO recommendation](screenshots/trustpull-sample-no.png)
 
 ### Browser side panel
 
