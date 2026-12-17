@@ -42,7 +42,7 @@ For public GitHub repositories, TrustPull inspects repository metadata and selec
 - Repository maintenance clues such as archived status and last push time.
 - Project context clues such as requested stack evidence and exact goal-word overlap. These are separate clues, not a safety or compatibility score. Optional project-fit suggestions explain what the visible evidence can and cannot establish. An opt-in language-model advisor can produce a natural-language assessment from the user goal and repository metadata; it does not receive repository source files.
 
-The website can also inspect a small ZIP upload in memory. It does not execute repository files or archive contents. Reports are saved in the current browser's local storage and do not sync between devices. A completed report can be exported as JSON or printed/saved to PDF from the browser.
+The website can also inspect a small ZIP upload in memory. ZIP contents are uploaded to the TrustPull server for analysis; the scanner does not execute or deliberately persist the archive. A warning appears before upload. Do not upload confidential code, credentials, or personal data. Reports are saved in the current browser's local storage and do not sync between devices. A completed report can be exported as JSON or printed/saved to PDF from the browser.
 
 ## Run the website locally
 
@@ -122,7 +122,7 @@ Google, Apple, email/password, phone-code, and password-recovery flows use Supab
 
 ## Privacy and security contact
 
-The website's **Privacy & security** page summarizes what the current preview sends to GitHub, OSV, Scorecard, Upstash, and optional Supabase/OpenAI integrations, where scan history is stored, and how to clear it. Read [SECURITY.md](SECURITY.md) before reporting a vulnerability. This early-access notice is not a reviewed legal privacy policy; before collecting accounts broadly or launching commercially, publish legal terms that match the final providers, retention, and business model.
+The website's **Privacy** page describes current preview data flows, storage, and clearing local scan history. The site's privacy notice and Terms page are early-access drafts, not lawyer-reviewed final policies. See the [public beta legal review checklist](LEGAL_REVIEW_CHECKLIST.md) and [SECURITY.md](SECURITY.md). Complete the operator identity, contact, data-retention, deletion, and provider details with qualified counsel before broad account signup, accepting confidential code, or charging users.
 
 ## How a scan works and what it can establish
 
@@ -143,7 +143,7 @@ The checked-in offline benchmark is a small **synthetic regression corpus**. It 
 
 ## Important security and product limits
 
-TrustPull is a functional MVP, not a production security service. Static pattern checks can miss harmful behavior and can flag benign code. Dependency advisories indicate known published issues, not whether a vulnerable component is exploitable in a specific project. Scorecard data may be absent, stale, or incomplete. A scan does not execute code, inspect binaries, sandbox a build, verify provenance, examine full Git history, resolve every dependency ecosystem, or retrieve private GitHub CodeQL and secret-scanning alerts. A missing finding does not mean a repository is clean. Only public GitHub repositories are supported, and API limits apply. The source-pattern checks are TrustPull heuristics; no independently reviewed real-world detection rate has been established.
+TrustPull is a functional MVP, not a production security service. Static pattern checks can miss harmful behavior and can flag benign code. Dependency advisories indicate known published issues, not whether a vulnerable component is exploitable in a specific project. Scorecard data may be absent, stale, or incomplete. A scan does not execute code, inspect binaries, OCR images or scanned PDFs, sandbox a build, verify provenance, examine full Git history, resolve every dependency ecosystem, or retrieve private GitHub CodeQL and secret-scanning alerts. A missing finding does not mean a repository is clean. Only public GitHub repositories are supported, and API limits apply. The source-pattern checks are TrustPull heuristics; no independently reviewed real-world detection rate has been established.
 
 The scanner bounds source inspection to 2,000 eligible files and 32 MB of text per scan. ZIP reviews are limited to 8 MB compressed locally (4 MB in the Vercel preview), 32 MB expanded, 2,000 entries, and selected text files. Reports indicate when a limit is reached. ZIP contents are processed in memory and are not executed or saved by the server. The experimental TF-IDF/logistic-regression model is a separate, limited signal for supported Python and JavaScript-family files; it is not a malware verdict. See [AI_MODEL_PLAN.md](AI_MODEL_PLAN.md) and [MODEL_TRAINING.md](MODEL_TRAINING.md). The project-advice feature uses a configured pretrained model for inference; it does not fine-tune or learn from user prompts. Any future training requires a separately consented and reviewed dataset.
 
